@@ -52,7 +52,7 @@
     return (m[2] ? ['C', 'D', 'F', 'G', 'Bb', 'Eb'] : ['F', 'Bb', 'Eb', 'Ab', 'Db']).indexOf(n) >= 0;
   }
   function esLineaDeAcordes(l) {
-    var p = l.trim().split(/\s+/).filter(function (x) { return !/^(\||-|–|\/|%|\(?[x×]\d+\)?)$/.test(x); });
+    var p = l.trim().split(/\s+/).filter(function (x) { return !/^(\|+|-|–|\/+|:?\|\|:?|%|\(?[x×]\d+\)?)$/.test(x); });
     return p.length > 0 && p.every(function (x) { return ACORDE.test(x); });
   }
   // Convierte "acordes encima de la letra" a [acorde] dentro de la letra
