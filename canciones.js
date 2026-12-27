@@ -1,35 +1,9 @@
 (function () {
-  var cfg = window.AW_CONFIG || {}, sesion = null, editor = false;
+  var cfg = window.AW_CONFIG || {};
   var canciones = [], actual = null, semis = 0, tam = 17;
   var $ = function (id) { return document.getElementById(id); };
-  function aviso(t) { $('aviso').textContent = t || ''; if (t) window.scrollTo(0, 0); }
-  function guardar(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
-  function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function mostrar(id) { ['entrar', 'lista', 'ver', 'editor'].forEach(function (s) { $(s).hidden = s !== id; }); if (id !== 'ver') parar(); window.scrollTo(0, 0); }
-
-  /* ---------- Supabase ---------- */
-  async function auth(tipo, cuerpo) {
-    var r = await fetch(cfg.url + '/auth/v1/token?grant_type=' + tipo, { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
-    var j = await r.json();
-    if (!r.ok) { var e = new Error(j.msg || j.error_description || 'No se pudo entrar'); e.status = r.status; throw e; }
-    sesion = j; guardar('aw-sesion', j.refresh_token);
-  }
-  async function api(ruta, op, reintento) {
-    op = op || {};
-    var r = await fetch(cfg.url + '/rest/v1/' + ruta, { method: op.method, body: op.body, headers: { apikey: cfg.key, Authorization: 'Bearer ' + sesion.access_token, 'Content-Type': 'application/json', Prefer: 'return=representation' } });
-    if (r.status === 401 && !reintento) { await auth('refresh_token', { refresh_token: sesion.refresh_token }); return api(ruta, op, true); }
-    var t = await r.text(), j = t ? JSON.parse(t) : null;
-    if (!r.ok) throw new Error((j && j.message) || 'Error ' + r.status);
-    return j;
-  }
-  async function abrirSesion() {
-    editor = (await api('editores?select=email')).length > 0;
-    if (!editor && !(await api('lectores?select=email')).length) { cerrar(); return aviso('Este usuario no tiene acceso.'); }
-    $('nueva').hidden = $('editar').hidden = !editor;
-    canciones = await api('canciones?select=*&order=titulo');
-    aviso(''); mostrar('lista'); listar();
-  }
-  function cerrar() { sesion = null; guardar('aw-sesion', null); canciones = []; $('items').textContent = ''; mostrar('entrar'); }
+  function aviso(t) { $('aviso').textContent = t || ''; }
+  function mostrar(id) { ['lista', 'ver'].forEach(function (s) { $(s).hidden = s !== id; }); if (id !== 'ver') parar(); window.scrollTo(0, 0); }
 
   /* ---------- Acordes ---------- */
   var SOST = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -158,56 +132,8 @@
     if (pantalla) { pantalla.release().catch(function () {}); pantalla = null; }
   }
 
-  /* ---------- Editor ---------- */
-  var editando = null;
-  function formulario(c) {
-    editando = c;
-    ['titulo', 'artista', 'tono', 'contenido'].forEach(function (k) { $('e-' + k).value = c ? c[k] : ''; });
-    $('e-bpm').value = c ? c.bpm : 72; $('e-compas').value = c ? c.compas : 4;
-    $('e-archivo').value = ''; $('borrar').hidden = !c;
-    mostrar('editor');
-  }
-  $('e-archivo').onchange = async function () {
-    if (!this.files[0]) return;
-    var t = await this.files[0].text();
-    function dato(re) { var m = re.exec(t); return m ? m[1].trim() : ''; }
-    $('e-titulo').value = dato(/\{(?:title|t):([^}]*)\}/i) || this.files[0].name.replace(/\.[^.]+$/, '');
-    $('e-artista').value = dato(/\{(?:artist|subtitle|st):([^}]*)\}/i);
-    $('e-tono').value = dato(/\{key:([^}]*)\}/i);
-    $('e-bpm').value = parseInt(dato(/\{tempo:([^}]*)\}/i), 10) || 72;
-    $('e-compas').value = parseInt(dato(/\{time:([^}]*)\}/i), 10) || 4;
-    $('e-contenido').value = t;
-  };
-  $('editor').onsubmit = async function (ev) {
-    ev.preventDefault();
-    var fila = { titulo: $('e-titulo').value.trim(), artista: $('e-artista').value.trim(), tono: $('e-tono').value.trim(), bpm: Number($('e-bpm').value), compas: Number($('e-compas').value), contenido: $('e-contenido').value };
-    try {
-      var r = await api('canciones' + (editando ? '?id=eq.' + editando.id : ''), { method: editando ? 'PATCH' : 'POST', body: JSON.stringify(fila) });
-      if (!r.length) throw new Error('No se guardó: sin permiso o la canción ya no existe.');
-      canciones = canciones.filter(function (c) { return c.id !== r[0].id; }).concat(r[0]).sort(function (a, b) { return a.titulo.localeCompare(b.titulo, 'es'); });
-      aviso('Guardada.'); listar(); abrir(r[0]);
-    } catch (e) { aviso(e.message); }
-  };
-  $('borrar').onclick = async function () {
-    if (!confirm('¿Borrar "' + editando.titulo + '"?')) return;
-    try {
-      await api('canciones?id=eq.' + editando.id, { method: 'DELETE' });
-      canciones = canciones.filter(function (c) { return c.id !== editando.id; });
-      aviso('Borrada.'); mostrar('lista'); listar();
-    } catch (e) { aviso(e.message); }
-  };
-
-  $('entrar').onsubmit = async function (ev) {
-    ev.preventDefault();
-    try { await auth('password', { email: $('email').value, password: $('clave').value }); $('clave').value = ''; await abrirSesion(); }
-    catch (e) { aviso(e.message); }
-  };
-  $('salir').onclick = function () { aviso(''); cerrar(); };
   $('buscar').oninput = listar;
-  $('nueva').onclick = function () { aviso(''); formulario(null); };
-  $('editar').onclick = function () { aviso(''); formulario(actual); };
-  $('cancelar').onclick = function () { editando ? abrir(editando) : mostrar('lista'); };
-  $('volver').onclick = function () { aviso(''); mostrar('lista'); };
+  $('volver').onclick = function () { mostrar('lista'); };
   $('mas').onclick = function () { semis = (semis + 1) % 12; pintar(); };
   $('menos').onclick = function () { semis = (semis - 1) % 12; pintar(); };
   $('grande').onclick = function () { tam = Math.min(32, tam + 2); pintar(); };
@@ -215,10 +141,13 @@
   $('click').onclick = function () { reloj ? parar() : iniciar(); };
 
   (async function () {
-    if (!cfg.url) return aviso('Falta configurar Supabase en config.js.');
-    var t = leer('aw-sesion');
-    if (!t) return mostrar('entrar');
-    try { await auth('refresh_token', { refresh_token: t }); await abrirSesion(); }
-    catch (e) { mostrar('entrar'); if (!e.status) aviso('Sin conexión. Intente de nuevo.'); }
+    if (!cfg.url) return aviso('Las canciones estarán disponibles pronto.');
+    aviso('Cargando…');
+    try {
+      var r = await fetch(cfg.url + '/rest/v1/canciones?select=*&order=titulo', { headers: { apikey: cfg.key } });
+      if (!r.ok) throw new Error(r.status);
+      canciones = await r.json();
+      aviso(''); listar();
+    } catch (e) { aviso('No se pudieron cargar las canciones. Intente más tarde.'); }
   })();
 })();

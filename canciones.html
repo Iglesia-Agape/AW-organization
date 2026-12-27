@@ -28,7 +28,6 @@ button{font-weight:700;cursor:pointer}
 .par{display:flex;flex-direction:column;white-space:pre}
 .par span:last-child{min-height:1.35em}
 .ac{color:#0047a8;font-weight:700;padding-right:.5em;min-height:1.35em}
-#editor textarea{font-family:ui-monospace,monospace;font-size:14px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -38,20 +37,13 @@ button{font-weight:700;cursor:pointer}
 <h1>CANCIONES</h1>
 <p id="aviso" role="status"></p>
 
-<form id="entrar" class="caja" hidden>
-<label>Correo<input id="email" type="email" autocomplete="username" required></label>
-<label>Contraseña<input id="clave" type="password" autocomplete="current-password" required></label>
-<button class="si">Entrar</button>
-</form>
-
-<section id="lista" hidden>
-<div class="barra"><button id="nueva" class="si" hidden>+ Nueva canción</button><button id="salir">Salir</button></div>
+<section id="lista">
 <input id="buscar" type="search" placeholder="Buscar por título o artista…" aria-label="Buscar canción" style="margin-bottom:12px">
 <div id="items"></div>
 </section>
 
 <section id="ver" hidden>
-<div class="barra"><button id="volver">← Lista</button><button id="editar" hidden>Editar</button></div>
+<div class="barra"><button id="volver">← Lista</button></div>
 <div class="caja">
 <h2 id="v-titulo"></h2><div id="v-artista"></div>
 <div class="barra" style="margin-top:14px">
@@ -67,16 +59,6 @@ button{font-weight:700;cursor:pointer}
 <div id="letra" class="caja"></div>
 </section>
 
-<form id="editor" class="caja" hidden>
-<label>Título<input id="e-titulo" required></label>
-<label>Artista<input id="e-artista"></label>
-<label>Tono (ejemplo: G, Em, Bb)<input id="e-tono"></label>
-<label>Tempo (BPM)<input id="e-bpm" type="number" min="30" max="260" value="72" required></label>
-<label>Pulsos por compás<input id="e-compas" type="number" min="2" max="12" value="4" required></label>
-<label>Importar archivo ChordPro (.cho, .chopro, .pro, .txt)<input id="e-archivo" type="file" accept=".cho,.chopro,.pro,.crd,.txt"></label>
-<label>Letra y acordes<textarea id="e-contenido" rows="18" placeholder="Verso 1&#10;G       D      Em&#10;Escriba aquí la letra&#10;&#10;Coro&#10;[C]O use acordes [G]entre corchetes"></textarea></label>
-<div class="barra"><button class="si">Guardar</button><button type="button" id="cancelar">Cancelar</button><button type="button" id="borrar">Borrar</button></div>
-</form>
 </main>
 <script src="config.js"></script>
 <script src="canciones.js"></script>
