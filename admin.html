@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel · Ágape Worship</title>
+<link rel="icon" href="favicon.ico?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;700&display=swap">
+<style>
+body{margin:0;background:#dceeff;font-family:Inter,sans-serif;color:#000}
+main{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+h1{font-family:Anton,sans-serif;font-weight:400;font-size:44px}
+.caja{background:#fff;border:2px solid #000;border-radius:24px;padding:20px;margin-bottom:16px}
+label{display:block;font-weight:700;margin-bottom:12px}
+input,select,textarea,button{font:inherit;box-sizing:border-box;border:2px solid #000;border-radius:14px;padding:12px}
+input,select,textarea{width:100%;margin-top:4px;background:#fff}
+button{background:#ffd731;font-weight:700;cursor:pointer;margin-right:8px}
+button.borrar{background:#fff}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>PANEL</h1>
+<p id="aviso" role="status"></p>
+<form id="entrar" class="caja">
+<label>Correo<input id="email" type="email" autocomplete="username" required></label>
+<label>Contraseña<input id="clave" type="password" autocomplete="current-password" required></label>
+<button>Entrar</button>
+</form>
+<div id="panel" hidden>
+<div class="caja">
+<label>Mes<input id="mes" type="month"></label>
+<label>Listado<select id="tipo">
+<option value="general">Alabanzas · Reunión General</option>
+<option value="jovenes">Alabanzas · Reunión Jóvenes</option>
+<option value="azul">Servidores · Equipo Azul</option>
+</select></label>
+<button id="nueva" type="button">+ Agregar fecha</button>
+<button id="salir" type="button" class="borrar">Salir</button>
+</div>
+<div id="filas"></div>
+</div>
+</main>
+<script src="config.js"></script>
+<script>
+var cfg = window.AW_CONFIG || {}, token = '';
+var $ = function (id) { return document.getElementById(id); };
+function aviso(t) { $('aviso').textContent = t; $('aviso').scrollIntoView({ block: 'nearest' }); }
+async function api(ruta, op) {
+  op = op || {};
+  var h = Object.assign({ apikey: cfg.key, 'Content-Type': 'application/json' }, op.headers);
+  if (token) h.Authorization = 'Bearer ' + token;
+  var r = await fetch(cfg.url + ruta, Object.assign({}, op, { headers: h }));
+  var t = await r.text(), j = t ? JSON.parse(t) : null;
+  if (r.status === 401 && token) { salir(); throw new Error('La sesión venció. Entre de nuevo.'); }
+  if (!r.ok) throw new Error((j && (j.msg || j.message || j.error_description)) || 'Error ' + r.status);
+  return j;
+}
+function salir() { token = ''; $('panel').hidden = true; $('entrar').hidden = false; $('filas').textContent = ''; }
+function tarjeta(r) {
+  var d = document.createElement('div'); d.className = 'caja';
+  d.innerHTML = '<label>Fecha<input type="date" required></label><label><span></span><textarea rows="4"></textarea></label><button type="button">Guardar</button><button type="button" class="borrar">Borrar</button>';
+  var f = d.querySelector('input'), a = d.querySelector('textarea'), b = d.querySelectorAll('button');
+  var tipo = $('tipo').value, original = r.fecha;
+  d.querySelector('span').textContent = tipo === 'azul' ? 'Servidores (uno por línea)' : 'Canciones (una por línea)';
+  f.value = r.fecha; a.value = r.items.join('\n');
+  b[0].onclick = async function () {
+    if (!f.value) return aviso('Falta la fecha.');
+    var fila = { fecha: f.value, tipo: tipo, items: a.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean) };
+    try {
+      if (original) {
+        await api('/rest/v1/agenda?tipo=eq.' + tipo + '&fecha=eq.' + original, { method: 'PATCH', body: JSON.stringify(fila) });
+      } else {
+        await api('/rest/v1/agenda', { method: 'POST', body: JSON.stringify(fila) });
+      }
+      original = fila.fecha;
+      aviso('Guardado: ' + fila.fecha);
+    } catch (e) { aviso(/duplicate/i.test(e.message) ? 'Ya existe esa fecha en este listado.' : e.message); }
+  };
+  b[1].onclick = async function () {
+    if (!confirm('¿Borrar esta fecha?')) return;
+    try {
+      if (original) await api('/rest/v1/agenda?tipo=eq.' + tipo + '&fecha=eq.' + original, { method: 'DELETE' });
+      d.remove(); aviso('Borrado.');
+    } catch (e) { aviso(e.message); }
+  };
+  return d;
+}
+var pedido = 0;
+async function cargar() {
+  var m = $('mes').value, n = ++pedido, tipo = $('tipo').value;
+  $('filas').textContent = '';
+  if (!m) return;
+  var p = m.split('-').map(Number), fin = m + '-' + new Date(p[0], p[1], 0).getDate();
+  try {
+    var filas = await api('/rest/v1/agenda?select=*&order=fecha&tipo=eq.' + tipo + '&fecha=gte.' + m + '-01&fecha=lte.' + fin);
+    if (n === pedido) filas.forEach(function (r) { $('filas').appendChild(tarjeta(r)); });
+  } catch (e) { aviso(e.message); }
+}
+$('entrar').onsubmit = async function (ev) {
+  ev.preventDefault();
+  if (!cfg.url) return aviso('Falta configurar Supabase en config.js (ver LEEME.md).');
+  try {
+    var s = await api('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: $('email').value, password: $('clave').value }) });
+    token = s.access_token;
+    var permiso = await api('/rest/v1/editores?select=email');
+    if (!permiso.length) { salir(); return aviso('Este correo no tiene permiso para editar.'); }
+    $('clave').value = ''; $('entrar').hidden = true; $('panel').hidden = false; aviso('');
+    cargar();
+  } catch (e) { token = ''; aviso(e.message); }
+};
+$('mes').value = new Date().toLocaleDateString('sv').slice(0, 7);
+$('mes').onchange = $('tipo').onchange = function () { aviso(''); cargar(); };
+$('nueva').onclick = function () { $('filas').appendChild(tarjeta({ fecha: '', items: [] })); };
+$('salir').onclick = salir;
+</script>
+</body>
+</html>

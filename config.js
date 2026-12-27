@@ -1,0 +1,6 @@
+// Pegue aquí los datos de su proyecto de Supabase (ver LEEME.md).
+// Use SOLO la llave pública (publishable o anon). Nunca la secret / service_role.
+window.AW_CONFIG = {
+  url: '',   // ejemplo: https://abcdefgh.supabase.co
+  key: ''
+};
