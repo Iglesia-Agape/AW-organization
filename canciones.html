@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Canciones · Ágape Worship</title>
+<link rel="icon" href="favicon.ico?v=2">
+<style>
+@font-face{font-family:Anton;font-display:swap;src:url(anton-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(inter-latin-700-normal.woff2) format('woff2')}
+body{margin:0;background:#dceeff;color:#000;font-family:Inter,sans-serif;font-weight:500}
+main{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+h1{font-family:Anton,sans-serif;font-weight:400;font-size:44px;margin:8px 0 16px}
+h2{margin:0 0 4px}
+a{color:#000}
+input,select,textarea,button{font:inherit;box-sizing:border-box;border:2px solid #000;border-radius:14px;padding:10px 14px;background:#fff;color:#000}
+input,textarea{width:100%}
+label{display:block;font-weight:700;margin-bottom:10px}
+button{font-weight:700;cursor:pointer}
+.si{background:#ffd731}
+.caja{background:#fff;border:2px solid #000;border-radius:22px;padding:18px;margin-bottom:12px}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.item{display:block;width:100%;text-align:left;margin-bottom:8px}
+.seccion{display:inline-block;background:#e9ccff;border:2px solid #000;border-radius:99px;padding:2px 14px;margin:16px 0 6px;font-weight:700}
+.linea{display:flex;flex-wrap:wrap;align-items:flex-end;line-height:1.35;margin-bottom:4px;min-height:1.35em}
+.par{display:flex;flex-direction:column;white-space:pre}
+.par span:last-child{min-height:1.35em}
+.ac{color:#0047a8;font-weight:700;padding-right:.5em;min-height:1.35em}
+#editor textarea{font-family:ui-monospace,monospace;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<a href="./">← Inicio</a>
+<h1>CANCIONES</h1>
+<p id="aviso" role="status"></p>
+
+<form id="entrar" class="caja" hidden>
+<label>Correo<input id="email" type="email" autocomplete="username" required></label>
+<label>Contraseña<input id="clave" type="password" autocomplete="current-password" required></label>
+<button class="si">Entrar</button>
+</form>
+
+<section id="lista" hidden>
+<div class="barra"><button id="nueva" class="si" hidden>+ Nueva canción</button><button id="salir">Salir</button></div>
+<input id="buscar" type="search" placeholder="Buscar por título o artista…" aria-label="Buscar canción" style="margin-bottom:12px">
+<div id="items"></div>
+</section>
+
+<section id="ver" hidden>
+<div class="barra"><button id="volver">← Lista</button><button id="editar" hidden>Editar</button></div>
+<div class="caja">
+<h2 id="v-titulo"></h2><div id="v-artista"></div>
+<div class="barra" style="margin-top:14px">
+<button id="menos" aria-label="Bajar un semitono">−</button><strong id="v-tono"></strong><button id="mas" aria-label="Subir un semitono">+</button>
+<button id="chica" aria-label="Letra más pequeña">A−</button><button id="grande" aria-label="Letra más grande">A+</button>
+</div>
+<div class="barra" style="margin:0">
+<button id="click" class="si">▶ Click</button><span id="v-bpm"></span><span id="pulso" aria-hidden="true" style="width:16px;height:16px;border-radius:50%;border:2px solid #000"></span>
+<select id="salida" aria-label="Salida del click"><option value="0">Ambos lados</option><option value="-1">Solo izquierda</option><option value="1">Solo derecha</option></select>
+<label style="margin:0">Volumen <input id="volumen" type="range" min="0" max="1" step="0.05" value="0.7" style="width:110px;padding:0;vertical-align:middle"></label>
+</div>
+</div>
+<div id="letra" class="caja"></div>
+</section>
+
+<form id="editor" class="caja" hidden>
+<label>Título<input id="e-titulo" required></label>
+<label>Artista<input id="e-artista"></label>
+<label>Tono (ejemplo: G, Em, Bb)<input id="e-tono"></label>
+<label>Tempo (BPM)<input id="e-bpm" type="number" min="30" max="260" value="72" required></label>
+<label>Pulsos por compás<input id="e-compas" type="number" min="2" max="12" value="4" required></label>
+<label>Importar archivo ChordPro (.cho, .chopro, .pro, .txt)<input id="e-archivo" type="file" accept=".cho,.chopro,.pro,.crd,.txt"></label>
+<label>Letra y acordes<textarea id="e-contenido" rows="18" placeholder="Verso 1&#10;G       D      Em&#10;Escriba aquí la letra&#10;&#10;Coro&#10;[C]O use acordes [G]entre corchetes"></textarea></label>
+<div class="barra"><button class="si">Guardar</button><button type="button" id="cancelar">Cancelar</button><button type="button" id="borrar">Borrar</button></div>
+</form>
+</main>
+<script src="config.js"></script>
+<script src="canciones.js"></script>
+</body>
+</html>
