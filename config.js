@@ -2,5 +2,5 @@
 // Use SOLO la llave pública (publishable o anon). Nunca la secret / service_role.
 window.AW_CONFIG = {
   url: '',   // ejemplo: https://abcdefgh.supabase.co
-  key: ''
+  key: 'sb_publishable_QQghdzISKy3PDhTGcFLo5Q_3BajOIdH'
 };
