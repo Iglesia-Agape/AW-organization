@@ -41,6 +41,14 @@ button.borrar{background:#fff}
 <button id="salir" type="button" class="borrar">Salir</button>
 </div>
 <div id="filas"></div>
+<div class="caja">
+<h2 style="margin-top:0">Subir secuencias</h2>
+<label>Carpeta<select id="sec-tipo"><option>Alabanzas</option><option>Adoraciones</option></select></label>
+<label>Archivos<input id="sec-archivos" type="file" multiple></label>
+<button id="sec-subir" type="button">Subir</button>
+<p id="sec-estado" role="status"></p>
+</div>
+
 </div>
 </main>
 <script src="config.js"></script>
@@ -115,6 +123,47 @@ $('mes').value = new Date().toLocaleDateString('sv').slice(0, 7);
 $('mes').onchange = $('tipo').onchange = function () { aviso(''); cargar(); };
 $('nueva').onclick = function () { $('filas').appendChild(tarjeta({ fecha: '', items: [] })); };
 $('salir').onclick = salir;
+function base64(blob) {
+  return new Promise(function (ok, mal) {
+    var r = new FileReader();
+    r.onload = function () { ok(r.result.split(',')[1] || ''); };
+    r.onerror = mal;
+    r.readAsDataURL(blob);
+  });
+}
+async function puente(cuerpo) {
+  cuerpo.token = token;
+  var r = await fetch(cfg.secuencias, { method: 'POST', body: JSON.stringify(cuerpo) });
+  var j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+$('sec-subir').onclick = async function () {
+  var archivos = Array.from($('sec-archivos').files), estado = $('sec-estado'), boton = this;
+  if (!cfg.secuencias) { estado.textContent = 'Falta la línea "secuencias" en config.js (ver SECUENCIAS.md).'; return; }
+  if (!archivos.length) { estado.textContent = 'Elija al menos un archivo.'; return; }
+  boton.disabled = true;
+  var parte = 5 * 1024 * 1024, i = 0;
+  try {
+    for (; i < archivos.length; i++) {
+      var f = archivos[i];
+      if (!f.size) throw new Error('El archivo está vacío.');
+      var inicio = await puente({ accion: 'iniciar', tipo: $('sec-tipo').value, nombre: f.name });
+      var r = {};
+      for (var d = 0; d < f.size; d += parte) {
+        estado.textContent = 'Subiendo ' + (i + 1) + ' de ' + archivos.length + ': ' + f.name + ' (' + Math.round(d / f.size * 100) + '%)';
+        r = await puente({ accion: 'parte', id: inicio.id, desde: d, total: f.size, datos: await base64(f.slice(d, d + parte)) });
+      }
+      if (!r.listo) throw new Error('Drive no confirmó el archivo.');
+    }
+    estado.textContent = 'Listo: ' + archivos.length + ' archivo(s) subido(s).';
+    $('sec-archivos').value = '';
+  } catch (e) {
+    estado.textContent = 'Falló "' + archivos[i].name + '" (' + i + ' subidos antes): ' + e.message;
+  }
+  boton.disabled = false;
+};
+
 </script>
 </body>
 </html>

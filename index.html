@@ -28,6 +28,7 @@
 <nav style="padding: 16px 32px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 14px; font-weight: 700">
 <a href="#alabanzas" style="background: #ffffff; border: 1px solid #000000; border-radius: 99px; padding: 12px 20px">ALABANZAS</a>
 <a href="#azul" style="background: #ffffff; border: 1px solid #000000; border-radius: 99px; padding: 12px 20px">EQUIPO AZUL</a>
+<a href="#secuencias" style="background: #ffffff; border: 1px solid #000000; border-radius: 99px; padding: 12px 20px">SECUENCIAS</a>
 <a href="#baterias" style="background: #ffffff; border: 1px solid #000000; border-radius: 99px; padding: 12px 20px">BATERÍAS</a>
 <a href="#volumenes" style="background: #ffffff; border: 1px solid #000000; border-radius: 99px; padding: 12px 20px">VOLÚMENES</a>
 <a href="#presets" style="background: #ffffff; border: 1px solid #000000; border-radius: 99px; padding: 12px 20px">PRESETS</a>
@@ -47,6 +48,12 @@
 <section id="azul" style="padding-top: 64px">
 <h2 style="margin: 0 0 24px; font-family: Anton, sans-serif; font-weight: 400; font-size: 56px">EQUIPO AZUL</h2>
 <div style="background: #4da2ff; border: 2px solid #000000; border-radius: 28px; padding: 20px"><h3 style="margin: 0 0 16px; font-size: 24px">Calendario de servidores</h3><div id="lista-azul" style="display: flex; flex-direction: column; gap: 10px"></div></div>
+</section>
+<section id="secuencias" style="padding-top: 64px; padding-bottom: 64px">
+<h2 style="margin: 0 0 24px; font-family: Anton, sans-serif; font-weight: 400; font-size: 56px">SECUENCIAS</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px"><button type="button" data-carpeta="Alabanzas" style="font: inherit; font-weight: 700; border: 2px solid #000000; border-radius: 99px; padding: 10px 20px; cursor: pointer">Alabanzas</button><button type="button" data-carpeta="Adoraciones" style="font: inherit; font-weight: 700; border: 2px solid #000000; border-radius: 99px; padding: 10px 20px; cursor: pointer">Adoraciones</button></div>
+<input id="buscar-secuencia" type="search" placeholder="Buscar canción…" aria-label="Buscar secuencia" style="box-sizing: border-box; width: 100%; font: inherit; border: 2px solid #000000; border-radius: 99px; padding: 12px 20px; margin-bottom: 12px">
+<div id="lista-secuencias" style="display: flex; flex-direction: column; gap: 10px; height: 420px; overflow-y: auto"></div>
 </section>
 <section id="baterias">
 <h2 style="margin: 0 0 24px; font-family: Anton, sans-serif; font-weight: 400; font-size: 56px">BATERÍAS</h2>
@@ -166,5 +173,6 @@
 <script src="config.js"></script>
 <script src="datos.js"></script>
 <script src="agenda.js"></script>
+<script src="secuencias.js"></script>
 </body>
 </html>
