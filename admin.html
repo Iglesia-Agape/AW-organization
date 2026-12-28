@@ -32,6 +32,10 @@ button.borrar{background:#fff}
 .integrante button{margin:0}
 #e-contenido{font-family:ui-monospace,monospace;font-size:14px}
 .item{display:block;width:100%;text-align:left;margin:0 0 8px;background:#fff}
+#n-barra{position:sticky;bottom:0;z-index:3;background:#fff;border-top:2px solid #000;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+#n-barra label{margin:0}
+#n-barra textarea{margin:6px 0 8px}
+#n-barra p{margin:6px 0 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -125,6 +129,12 @@ button.borrar{background:#fff}
 </section>
 </div>
 </main>
+<div id="n-barra" hidden>
+<label for="n-texto">Hay cambios sin avisar al equipo</label>
+<textarea id="n-texto" rows="2" maxlength="200"></textarea>
+<button id="n-enviar" type="button">Enviar aviso</button><button id="n-no" type="button" class="borrar">No avisar</button>
+<p id="n-estado" role="status"></p>
+</div>
 <script src="config.js"></script>
 <script src="contenido.js"></script>
 <script>
@@ -139,9 +149,11 @@ async function api(ruta, op) {
   var t = await r.text(), j = t ? JSON.parse(t) : null;
   if (r.status === 401 && token) { salir(); throw new Error('La sesión venció. Entre de nuevo.'); }
   if (!r.ok) throw new Error((j && (j.msg || j.message || j.error_description)) || 'Error ' + r.status);
+  var tocado = /^\/rest\/v1\/(agenda|canciones|contenido|links)/.exec(ruta);
+  if (tocado && op.method && op.method !== 'GET') hayCambio({ agenda: 'Listados', canciones: 'Canciones', contenido: 'Equipo', links: 'Links de canciones' }[tocado[1]]);
   return j;
 }
-function salir() { if (window.olvidarEquipo) olvidarEquipo(); pestana('listados'); token = ''; $('panel').hidden = true; $('entrar').hidden = false; $('filas').textContent = ''; }
+function salir() { olvidarCambios(); if (window.olvidarEquipo) olvidarEquipo(); pestana('listados'); token = ''; $('panel').hidden = true; $('entrar').hidden = false; $('filas').textContent = ''; }
 function tarjeta(r) {
   var d = document.createElement('div'); d.className = 'caja';
   d.innerHTML = '<label>Fecha<input type="date" required></label><label><span></span><textarea rows="4"></textarea></label><button type="button">Guardar</button><button type="button" class="borrar">Borrar</button>';
@@ -250,6 +262,7 @@ $('sec-subir').onclick = async function () {
       if (!r.listo) throw new Error('Drive no confirmó el archivo.');
     }
     estado.textContent = 'Listo: ' + archivos.length + ' archivo(s) subido(s).';
+    hayCambio('Secuencias');
     $('sec-archivos').value = '';
   } catch (e) {
     estado.textContent = 'Falló "' + archivos[i].name + '" (' + i + ' subidos antes): ' + e.message;
@@ -518,6 +531,28 @@ $('l-guardar').onclick = async function () {
     if (!r.length) throw new Error('No se guardó.');
     aviso(!$('l-visible').checked ? 'Links guardados (ocultos en la página).' : 'Links guardados. Ya se ven en la página.');
   } catch (e) { aviso(e.message); }
+};
+
+/* ---------- Avisar al equipo ---------- */
+var cambios = [];
+function hayCambio(que) {
+  if (cambios.indexOf(que) < 0) {
+    cambios.push(que);
+    $('n-texto').value = 'Se actualizó: ' + cambios.join(', ') + '.';
+  }
+  $('n-estado').textContent = ''; $('n-barra').hidden = false;
+}
+function olvidarCambios() { if (window.cambios) { cambios = []; $('n-barra').hidden = true; } }
+$('n-no').onclick = olvidarCambios;
+$('n-enviar').onclick = async function () {
+  var boton = this, texto = $('n-texto').value.trim();
+  if (!texto) return;
+  boton.disabled = true; $('n-estado').textContent = 'Enviando…';
+  try {
+    var r = await api('/functions/v1/avisar', { method: 'POST', body: JSON.stringify({ texto: texto }) });
+    olvidarCambios(); aviso('Aviso enviado a ' + r.enviados + ' teléfono(s)' + (r.fallidos ? '; fallaron ' + r.fallidos : '') + '.');
+  } catch (e) { $('n-estado').textContent = 'No se pudo enviar: ' + (/fetch/i.test(e.message) ? 'revise que la función "avisar" esté creada (ver AVISOS.md).' : e.message); }
+  boton.disabled = false;
 };
 </script>
 </body>
