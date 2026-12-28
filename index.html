@@ -167,6 +167,101 @@
 </ol>
 <p style="margin: 4px 0 12px">Salida: <strong>Output L/R (estéreo)</strong></p>
 <p style="margin: 0">(M) = mono · (S) = estéreo. Evita modelos pesados como Prize Drive o Tone Sovereign.</p>
+<h3 style="margin: 16px 0 8px">2. Parámetros bloque por bloque</h3>
+<p style="margin: 0 0 8px">Requisito: firmware 3.50 o superior (la rama 3.80 / 3.82 es la más reciente para HX Stomp XL).</p>
+<p style="margin: 0 0 8px"><strong>Entrada (Input &gt; Main L/R), no gasta bloque</strong></p>
+<ul style="margin: 0 0 12px; padding-left: 22px">
+<li>Input Gate: On</li>
+<li>Threshold: -58 dB (súbelo a -52 dB si el lugar tiene ruido eléctrico)</li>
+<li>Decay: 350 ms (para no cortar las notas largas en limpio)</li>
+<li>Input Z: Auto (o fijo en 1M Ohm para conservar el ataque natural de la Silver Sky)</li>
+</ul>
+<p style="margin: 0 0 8px"><strong>1. Dynamics &gt; LA Studio Comp (Mono): cuerpo y pegada</strong></p>
+<ul style="margin: 0 0 12px; padding-left: 22px">
+<li>Peak Reduction: 4.5</li>
+<li>Gain: 5.0 (iguala el volumen con el bloque apagado)</li>
+<li>Type: Compress</li>
+<li>Emphasis: 0.9</li>
+<li>Mix: 85% (conserva el ataque de la uña; 100% para swells)</li>
+<li>Level: 0.0 dB</li>
+</ul>
+<p style="margin: 0 0 8px"><strong>2. Distortion &gt; Teemah! (Mono): overdrive etapa 1, crunch</strong></p>
+<ul style="margin: 0 0 12px; padding-left: 22px">
+<li>Gain: 3.2 (base rítmica) / 5.2 (más presencia en solos)</li>
+<li>Bass Cut: 1.5</li>
+<li>Treble Cut: 4.5 (doma el brillo de la pastilla puente)</li>
+<li>Level: 5.8</li>
+<li>Clipping: Up</li>
+</ul>
+<p style="margin: 0 0 8px"><strong>3. Distortion &gt; Compulsive Drive (Mono): drive etapa 2, coros y leads</strong></p>
+<ul style="margin: 0 0 12px; padding-left: 22px">
+<li>Gain: 4.8 (solo o sumado al Teemah!)</li>
+<li>Tone: 4.4</li>
+<li>Level: 5.2</li>
+<li>Peak (LP/HP): LP (usa HP solo si necesitas más mordida)</li>
+<li>Alternativa: Heir Apparent en modo Dist (consume algo más de DSP)</li>
+</ul>
+<p style="margin: 0 0 8px"><strong>4. Amp &gt; Matchstick Ch1 (solo amp, sin cab)</strong></p>
+<ul style="margin: 0 0 12px; padding-left: 22px">
+<li>Ch 1 Drive: 3.8</li>
+<li>Bass: 5.8</li>
+<li>Treble: 4.6</li>
+<li>Cut: 3.8 (subirlo suaviza los agudos ásperos)</li>
+<li>Ch Vol: 6.8 (8.0 solo en el Snapshot de Lead si quieres más salto)</li>
+<li>Master: 7.5</li>
+<li>Sag: 6.0</li>
+<li>Hum: 0.0 · Ripple: 4.0 · Bias: 6.2 · Bias X: 5.0</li>
+</ul>
+<p style="margin: 0 0 8px"><strong>5. Cab &gt; Dual (Stereo)</strong></p>
+<p style="margin: 0 0 8px">En Global Settings &gt; Preferences, pon Link Dual Cabs en Off.</p>
+<p style="margin: 0 0 8px"><strong>Lado A (izquierdo): ataque y definición</strong></p>
+<ul style="margin: 0 0 12px; padding-left: 22px">
+<li>Cab: 2x12 Match H30 (altavoz G12H-30)</li>
+<li>Mic: 57 Dynamic (o 421 Dynamic para medios más gruesos)</li>
+<li>Position: 2.5 · Distance: 2.0" · Angle: 0° (45° si sigue muy brillante)</li>
+<li>Low Cut: 85 Hz · High Cut: 7.2 kHz</li>
+<li>Level: 0.0 dB · Pan: Left 45 · Delay: 0.0 ms</li>
+</ul>
+<p style="margin: 0 0 8px"><strong>Lado B (derecho): cuerpo y calidez</strong></p>
+<ul style="margin: 0 0 12px; padding-left: 22px">
+<li>Cab: 2x12 Match G25 (o un segundo 2x12 Match H30)</li>
+<li>Mic: 121 Ribbon</li>
+<li>Position: 3.5 · Distance: 3.0" · Angle: 0°</li>
+<li>Low Cut: 90 Hz · High Cut: 6.5 kHz</li>
+<li>Level: +1.0 dB · Pan: Right 45 · Delay: 0.0 ms</li>
+</ul>
+<p style="margin: 0 0 8px">Pan 45 y no 100: así ningún lado de la sala escucha demasiado brillo u oscuridad, y no hay cancelaciones si suena en mono.</p>
+<p style="margin: 0 0 8px"><strong>6. Modulation &gt; Trinity Chorus (Stereo)</strong></p>
+<ul style="margin: 0 0 12px; padding-left: 22px">
+<li>Rate: lento (1.2 a 1.8)</li>
+<li>Depth 1 / 2 / 3: moderados (35% a 50%)</li>
+<li>Mix: 25% a 35%</li>
+<li>Alternativa analógica: 70s Chorus en Stereo, si el DSP restante lo permite</li>
+</ul>
+<p style="margin: 0 0 8px"><strong>7. Delay &gt; Dual Delay (Stereo)</strong></p>
+<ul style="margin: 0 0 12px; padding-left: 22px">
+<li>Left Time: 1/4 (negra) · Right Time: 1/8 Dot (corchea con puntillo)</li>
+<li>Left Feedback: 28% · Right Feedback: 35%</li>
+<li>Low Cut: 180 Hz · High Cut: 3.2 kHz</li>
+<li>Mix: 24% (clean/crunch) · 16% (drive fuerte) · 45% (ambiente/swells)</li>
+<li>Trails: On</li>
+</ul>
+<p style="margin: 0 0 8px"><strong>8. Reverb &gt; Dynamic Hall (Stereo)</strong></p>
+<ul style="margin: 0 0 12px; padding-left: 22px">
+<li>Room Size: 20 m (fijo; cambiarlo entre Snapshots produce un salto de audio)</li>
+<li>Diffusion: 80%</li>
+<li>Damping: 3.8 kHz</li>
+<li>Motion: 2.5</li>
+<li>Low Freq: 200 Hz · Low Gain: -2.0 dB</li>
+<li>Low Cut: 160 Hz · High Cut: 4.8 kHz (5.8 kHz en ambiente)</li>
+<li>Trails: On</li>
+</ul>
+<p style="margin: 0 0 8px"><strong>Reverb según Snapshot</strong></p>
+<ul style="margin: 0 0 12px; padding-left: 22px">
+<li>Normal (clean / ritmo): Decay 4.2 s · Predelay 35 ms · Mix 24%</li>
+<li>Drive / coros: Decay 3.5 s · Predelay 40 ms · Mix 16%</li>
+<li>Ambiente / swells: Decay 10.5 s (o Infinity) · Predelay 15 ms · Mix 52%</li>
+</ul>
 </div>
 </details>
 
