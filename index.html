@@ -4,16 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#dceeff">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ágape AW">
 <title>Ágape Worship</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<meta name="description" content="Baterías y volúmenes del equipo.">
+<meta name="description" content="Listados, canciones, secuencias y timers del equipo.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://iglesia-agape.github.io/AW-organization/">
 <meta property="og:title" content="Ágape Worship">
-<meta property="og:description" content="Baterías y volúmenes del equipo.">
+<meta property="og:description" content="Listados, canciones, secuencias y timers del equipo.">
 <meta property="og:image" content="https://iglesia-agape.github.io/AW-organization/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,13 +26,15 @@
 <link rel="preload" href="anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:'Anton';font-weight:400;font-display:swap;src:url(anton-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-weight:500;font-display:swap;src:url(inter-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url(inter-latin-700-normal.woff2) format('woff2')}#lista-general:empty,#lista-jovenes:empty,#lista-azul:empty{min-height:100vh}body{margin:0;background:#dceeff}[hidden]{display:none!important}.titulo{margin:8px 0 16px;font-family:Anton,sans-serif;font-weight:400;font-size:40px;text-align:center}.vista{padding-bottom:calc(100px + env(safe-area-inset-bottom))}.sub{display:flex;gap:6px;margin-bottom:12px}.sub button{flex:1;min-height:48px;font:inherit;font-weight:700;color:#000;background:#fff;border:2px solid #000;border-radius:99px;padding:8px 6px;cursor:pointer}.sub button[aria-pressed=true]{background:#ffd731}.fijo{position:sticky;top:0;z-index:2;background:#dceeff;padding:8px 0 12px}.fijo button{flex:1;min-height:48px}h3{overflow-wrap:anywhere}details ol,details ul{padding-left:18px!important}.barra-app{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;background:#fff;border-top:2px solid #000;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}.barra-app a{flex:1;max-width:120px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:#000;text-decoration:none;border:2px solid transparent;border-radius:16px}.barra-app a[aria-current]{background:#ffd731;border-color:#000}.barra-app svg{width:22px;height:22px;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}a{color:#000;text-decoration:none}a:hover{color:#2b1f8f}</style>
+<style>@font-face{font-family:'Anton';font-weight:400;font-display:swap;src:url(anton-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-weight:500;font-display:swap;src:url(inter-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url(inter-latin-700-normal.woff2) format('woff2')}#lista-general:empty,#lista-jovenes:empty,#lista-azul:empty{min-height:100vh}body{margin:0;background:#dceeff}[hidden]{display:none!important}.titulo{margin:8px 0 16px;font-family:Anton,sans-serif;font-weight:400;font-size:40px;text-align:center}.vista{padding-bottom:calc(100px + env(safe-area-inset-bottom))}.sub{display:flex;gap:6px;margin-bottom:12px}.sub button{flex:1;min-height:48px;font:inherit;font-weight:700;color:#000;background:#fff;border:2px solid #000;border-radius:99px;padding:8px 6px;cursor:pointer}.sub button[aria-pressed=true]{background:#ffd731}.fijo{position:sticky;top:0;z-index:2;background:#dceeff;padding:8px 0 12px}.fijo button{flex:1;min-height:48px}h3{overflow-wrap:anywhere}details ol,details ul{padding-left:18px!important}.barra-app{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;background:#fff;border-top:2px solid #000;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}.barra-app a{flex:1;max-width:120px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:#000;text-decoration:none;border:2px solid transparent;border-radius:16px}.barra-app a[aria-current]{background:#ffd731;border-color:#000}.barra-app svg{width:22px;height:22px;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}a{color:#000;text-decoration:none}a:hover{color:#2b1f8f}#instalar{font:inherit;font-weight:700;color:#000;background:#ffd731;border:2px solid #000;border-radius:99px;min-height:44px;padding:8px 20px;margin-top:8px;cursor:pointer}#ayuda-instalar{background:#fff;border:2px solid #000;border-radius:18px;padding:12px 16px;margin:8px 0 0;line-height:1.5}#t-estado{margin:0 auto 12px;width:fit-content;max-width:100%;box-sizing:border-box;border:2px solid #000;border-radius:18px;padding:8px 16px;font-size:14px;text-align:center;background:#fff}#t-estado.ok{background:#55db9c}#t-estado.error{background:#ffb59a}.timers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}.timer{border:2px solid #000;border-radius:28px;padding:16px;text-align:center;background:#55db9c}#card-predica{background:#c8c2ff}.timer h3{margin:0 0 10px;font-size:20px;letter-spacing:3px;text-transform:uppercase}.caja-reloj{container-type:inline-size;background:#fff;border:2px solid #000;border-radius:20px;padding:10px 4px}.reloj{font-family:Anton,sans-serif;font-size:56px;font-size:21cqw;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}.te{margin-top:10px;font-weight:700;font-size:14px;text-transform:uppercase}.punto{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #000;margin-right:8px;background:#fff}.corriendo .punto{background:#000}.detenido .reloj{color:#666}.negativo .caja-reloj{background:#c4161c}.negativo .reloj{color:#fff}@media (orientation:landscape) and (max-height:520px){.en-timers header,.en-timers #v-timers .titulo,.en-timers #t-estado.ok{display:none}.en-timers .timers{grid-template-columns:1fr 1fr;padding-top:10px}.timer{padding:10px;border-radius:22px}}</style>
 </head>
 <body>
 <div style="background: #dceeff; color: #000000; font-family: Inter, sans-serif; font-weight: 500; min-height: 100vh">
 <div style="max-width: 900px; margin: 0 auto; padding: 0 16px">
 <header style="padding: 16px 0 8px; text-align: center">
 <h1 style="margin: 0"><img src="logo.webp" width="112" height="112" fetchpriority="high" alt="Logo de Ágape Worship" style="display: block; width: 112px; height: 112px; object-fit: contain; margin: 0 auto"></h1>
+<button id="instalar" type="button" hidden>Instalar app</button>
+<p id="ayuda-instalar" role="status" hidden></p>
 </header>
 <main>
 <section class="vista" id="v-fechas" data-vista="fechas">
@@ -45,8 +51,18 @@
 <input id="buscar-secuencia" type="search" placeholder="Buscar canción…" aria-label="Buscar secuencia" style="box-sizing: border-box; width: 100%; font: inherit; border: 2px solid #000000; border-radius: 99px; padding: 12px 20px; margin-bottom: 0"></div>
 <div id="lista-secuencias" style="display: flex; flex-direction: column; gap: 10px; min-height: 60vh"></div>
 </section>
-<section class="vista" id="v-baterias" data-vista="baterias">
-<h2 class="titulo">BATERÍAS</h2>
+<section class="vista" id="v-timers" data-vista="timers">
+<h2 class="titulo">TIMERS</h2>
+<p id="t-estado" role="status">Conectando con ProPresenter…</p>
+<div class="timers">
+<div class="timer" id="card-alabanza"><h3>Alabanza</h3><div class="caja-reloj"><div class="reloj" id="time-alabanza">--:--:--</div></div><div class="te"><span class="punto"></span><span id="state-alabanza">Sin datos</span></div></div>
+<div class="timer" id="card-predica"><h3>Prédica</h3><div class="caja-reloj"><div class="reloj" id="time-predica">--:--:--</div></div><div class="te"><span class="punto"></span><span id="state-predica">Sin datos</span></div></div>
+</div>
+</section>
+<section class="vista" id="v-equipo" data-vista="equipo">
+<h2 class="titulo">EQUIPO</h2>
+<div class="sub"><button type="button" data-sub="baterias" aria-pressed="true">Baterías</button><button type="button" data-sub="volumenes" aria-pressed="false">Volúmenes</button><button type="button" data-sub="presets" aria-pressed="false">Presets</button></div>
+<div data-panel="baterias">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(46%, 300px), 1fr)); gap: 12px">
 <div style="background: #e9ccff; border: 2px solid #000000; border-radius: 24px; padding: 16px"><div style="font-size: 20px; font-weight: 700">Alejandra</div><div style="font-family: Anton, sans-serif; font-size: clamp(44px, 13vw, 72px); white-space: nowrap">C · D</div></div>
 <div style="background: #55db9c; border: 2px solid #000000; border-radius: 24px; padding: 16px"><div style="font-size: 20px; font-weight: 700">Brittany</div><div style="font-family: Anton, sans-serif; font-size: clamp(44px, 13vw, 72px); white-space: nowrap">E · F</div></div>
@@ -59,10 +75,7 @@
 <div><h3 style="margin: 0 0 8px; font-size: 28px">Equipo Azul · repuesto</h3><p style="margin: 0; font-size: 18px">Sin asignación fija: cualquier batería que comience con R.</p></div>
 <span style="font-family: Anton, sans-serif; font-size: 56px">R1 R2 R3…</span>
 </div>
-</section>
-<section class="vista" id="v-sonido" data-vista="sonido">
-<h2 class="titulo">SONIDO</h2>
-<div class="sub"><button type="button" data-sub="volumenes" aria-pressed="true">Volúmenes</button><button type="button" data-sub="presets" aria-pressed="false">Presets</button></div>
+</div>
 <div data-panel="volumenes">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(46%, 260px), 1fr)); gap: 12px">
 <div style="background: #ffffff; border: 2px solid #000000; border-radius: 24px; padding: 16px 10px; text-align: center"><svg width="72" height="72" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#1d1d1b"></circle><line x1="48" y1="10" x2="48" y2="40" stroke="#ffffff" stroke-width="8" transform="rotate(0 48 48)"></line></svg><h3 style="margin: 12px 0 4px; font-size: 16px">Interfaz de secuencia</h3><div style="font-family: Anton, sans-serif; font-size: 40px">50%</div></div>
@@ -162,11 +175,11 @@
 </section>
 </main>
 </div>
-<nav class="barra-app" aria-label="Secciones"><a href="#fechas" data-ir="fechas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Listados</a><a href="canciones.html" data-ir="canciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Canciones</a><a href="#secuencias" data-ir="secuencias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Secuencias</a><a href="#baterias" data-ir="baterias"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 10v4M6 10v4M10 10v4"/></svg>Baterías</a><a href="#sonido" data-ir="sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18M2 15h6M9 8h6M16 13h6"/></svg>Sonido</a></nav>
+<nav class="barra-app" aria-label="Secciones"><a href="#fechas" data-ir="fechas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Listados</a><a href="canciones.html" data-ir="canciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Canciones</a><a href="#secuencias" data-ir="secuencias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Secuencias</a><a href="#timers" data-ir="timers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Timers</a><a href="#equipo" data-ir="equipo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M17.5 14.5c2.4.7 4 2.7 4 5.5"/></svg>Equipo</a></nav>
 </div>
 <script>
 (function () {
-  var rutas = { fechas: ['fechas'], alabanzas: ['fechas', 'general'], azul: ['fechas', 'azul'], secuencias: ['secuencias'], baterias: ['baterias'], sonido: ['sonido'], volumenes: ['sonido', 'volumenes'], presets: ['sonido', 'presets'] };
+  var rutas = { fechas: ['fechas'], alabanzas: ['fechas', 'general'], azul: ['fechas', 'azul'], secuencias: ['secuencias'], timers: ['timers'], equipo: ['equipo'], baterias: ['equipo', 'baterias'], sonido: ['equipo', 'volumenes'], volumenes: ['equipo', 'volumenes'], presets: ['equipo', 'presets'] };
   function elegir(vista, sub) {
     vista.querySelectorAll('[data-sub]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.sub === sub); });
     vista.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== sub; });
@@ -195,5 +208,7 @@
 <script src="datos.js"></script>
 <script src="agenda.js"></script>
 <script src="secuencias.js"></script>
+<script src="timers.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
