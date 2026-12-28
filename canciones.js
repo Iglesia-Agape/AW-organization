@@ -93,7 +93,7 @@
     actual = c; semis = 0;
     $('v-titulo').textContent = c.titulo; $('v-artista').textContent = c.artista;
     $('v-bpm').textContent = c.bpm + ' BPM · ' + c.compas + ' pulsos';
-    mostrar('ver'); pintar();
+    history.pushState({ ver: true }, ''); mostrar('ver'); pintar();
   }
 
   /* ---------- Click (metrónomo) ---------- */
@@ -133,7 +133,8 @@
   }
 
   $('buscar').oninput = listar;
-  $('volver').onclick = function () { mostrar('lista'); };
+  $('volver').onclick = function () { history.state ? history.back() : mostrar('lista'); };
+  window.addEventListener('popstate', function () { mostrar('lista'); });
   $('mas').onclick = function () { semis = (semis + 1) % 12; pintar(); };
   $('menos').onclick = function () { semis = (semis - 1) % 12; pintar(); };
   $('grande').onclick = function () { tam = Math.min(32, tam + 2); pintar(); };
