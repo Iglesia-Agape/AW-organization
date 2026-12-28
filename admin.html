@@ -21,6 +21,15 @@ button.borrar{background:#fff}
 .tabs button{margin:0;background:#fff}
 .tabs button[aria-current]{background:#ffd731}
 .tabs #salir{margin-left:auto}
+#tab-equipo textarea{font-family:ui-monospace,monospace;font-size:14px}
+.fila-b button{margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{display:inline-flex;align-items:center;gap:8px;margin:0;border:2px solid #000;border-radius:99px;padding:10px 14px;background:#fff;cursor:pointer}
+.chip:has(input:checked){background:#4da2ff}
+.chip input{width:20px;height:20px;margin:0;accent-color:#000}
+.integrante{display:flex;align-items:center;gap:8px;padding:10px 16px}
+.integrante span{flex:1;font-weight:700;overflow-wrap:anywhere}
+.integrante button{margin:0}
 #e-contenido{font-family:ui-monospace,monospace;font-size:14px}
 .item{display:block;width:100%;text-align:left;margin:0 0 8px;background:#fff}
 [hidden]{display:none!important}
@@ -39,7 +48,9 @@ button.borrar{background:#fff}
 <nav class="tabs" aria-label="Secciones del panel">
 <button type="button" data-tab="listados">Listados</button>
 <button type="button" data-tab="canciones">Canciones</button>
+<button type="button" data-tab="azul">Equipo Azul</button>
 <button type="button" data-tab="secuencias">Secuencias</button>
+<button type="button" data-tab="equipo">Equipo</button>
 <button id="salir" type="button" class="borrar">Salir</button>
 </nav>
 <section id="tab-listados">
@@ -52,7 +63,23 @@ button.borrar{background:#fff}
 </select></label>
 <button id="nueva" type="button">+ Agregar fecha</button>
 </div>
+<div id="l-caja" class="caja" hidden>
+<h2 style="margin-top:0">Links de canciones nuevas</h2>
+<label class="chip"><input id="l-visible" type="checkbox"> Mostrar en la página</label>
+<p>Aparecen en la página, en el mes y la reunión elegidos arriba.</p>
+<div id="l-filas"></div>
+<datalist id="l-canciones"></datalist>
+<button id="l-agregar" type="button" class="borrar">+ Agregar link</button>
+<button id="l-guardar" type="button">Guardar links</button>
+</div>
 <div id="filas"></div>
+</section>
+<section id="tab-azul" hidden>
+<form id="a-form" class="caja">
+<label>Nuevo integrante<input id="a-nombre" placeholder="Nombre y apellido" autocomplete="off" required></label>
+<button>Agregar</button>
+</form>
+<div id="a-lista"></div>
 </section>
 <section id="tab-canciones" hidden>
 <div id="c-inicio">
@@ -73,6 +100,20 @@ button.borrar{background:#fff}
 <button>Guardar</button><button type="button" id="c-cancelar" class="borrar">Cancelar</button><button type="button" id="c-borrar" class="borrar">Borrar</button>
 </form>
 </section>
+<section id="tab-equipo" hidden>
+<div class="caja">
+<label style="margin:0">¿Qué desea editar?<select id="q-que">
+<option value="baterias">Baterías</option><option value="volumenes">Volúmenes</option><option value="presets">Presets</option>
+</select></label>
+</div>
+<div id="q-editor"></div>
+<div id="q-botones">
+<button id="q-agregar" type="button" class="borrar">+ Agregar</button>
+<button id="q-guardar" type="button">Guardar cambios</button>
+</div>
+<h2>Vista previa</h2>
+<div id="q-vista"></div>
+</section>
 <section id="tab-secuencias" hidden>
 <div class="caja">
 <h2 style="margin-top:0">Subir secuencias</h2>
@@ -85,6 +126,7 @@ button.borrar{background:#fff}
 </div>
 </main>
 <script src="config.js"></script>
+<script src="contenido.js"></script>
 <script>
 var cfg = window.AW_CONFIG || {}, token = '';
 var $ = function (id) { return document.getElementById(id); };
@@ -99,7 +141,7 @@ async function api(ruta, op) {
   if (!r.ok) throw new Error((j && (j.msg || j.message || j.error_description)) || 'Error ' + r.status);
   return j;
 }
-function salir() { pestana('listados'); token = ''; $('panel').hidden = true; $('entrar').hidden = false; $('filas').textContent = ''; }
+function salir() { if (window.olvidarEquipo) olvidarEquipo(); pestana('listados'); token = ''; $('panel').hidden = true; $('entrar').hidden = false; $('filas').textContent = ''; }
 function tarjeta(r) {
   var d = document.createElement('div'); d.className = 'caja';
   d.innerHTML = '<label>Fecha<input type="date" required></label><label><span></span><textarea rows="4"></textarea></label><button type="button">Guardar</button><button type="button" class="borrar">Borrar</button>';
@@ -107,9 +149,23 @@ function tarjeta(r) {
   var tipo = $('tipo').value, original = r.fecha;
   d.querySelector('span').textContent = tipo === 'azul' ? 'Servidores (uno por línea)' : 'Canciones (una por línea)';
   f.value = r.fecha; a.value = r.items.join('\n');
+  var elegidos = null;
+  if (tipo === 'azul') {
+    var grupo = document.createElement('div'); grupo.className = 'chips';
+    var nombres = integrantes.concat(r.items.filter(function (x) { return integrantes.indexOf(x) < 0; }));
+    nombres.forEach(function (nombre) {
+      var l = document.createElement('label'), c = document.createElement('input');
+      l.className = 'chip'; c.type = 'checkbox'; c.value = nombre; c.checked = r.items.indexOf(nombre) >= 0;
+      l.append(c, document.createTextNode(nombre)); grupo.appendChild(l);
+    });
+    if (!nombres.length) grupo.textContent = 'Primero agregue personas en la pestaña Equipo Azul.';
+    var titulo = document.createElement('p'); titulo.textContent = 'Sirven en esta fecha:'; titulo.style.fontWeight = '700';
+    a.parentNode.replaceWith(titulo, grupo);
+    elegidos = function () { return Array.from(grupo.querySelectorAll('input:checked')).map(function (c) { return c.value; }); };
+  }
   b[0].onclick = async function () {
     if (!f.value) return aviso('Falta la fecha.');
-    var fila = { fecha: f.value, tipo: tipo, items: a.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean) };
+    var fila = { fecha: f.value, tipo: tipo, items: elegidos ? elegidos() : a.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean) };
     try {
       if (original) {
         await api('/rest/v1/agenda?tipo=eq.' + tipo + '&fecha=eq.' + original, { method: 'PATCH', body: JSON.stringify(fila) });
@@ -132,13 +188,17 @@ function tarjeta(r) {
 var pedido = 0;
 async function cargar() {
   var m = $('mes').value, n = ++pedido, tipo = $('tipo').value;
-  $('filas').textContent = '';
+  $('filas').textContent = ''; $('l-caja').hidden = true;
   if (!m) return;
   var p = m.split('-').map(Number), fin = m + '-' + new Date(p[0], p[1], 0).getDate();
   try {
+    if (tipo === 'azul') await leerIntegrantes();
+    if (n !== pedido) return;
     var filas = await api('/rest/v1/agenda?select=*&order=fecha&tipo=eq.' + tipo + '&fecha=gte.' + m + '-01&fecha=lte.' + fin);
-    if (n === pedido) filas.forEach(function (r) { $('filas').appendChild(tarjeta(r)); });
+    if (n !== pedido) return;
+    filas.forEach(function (r) { $('filas').appendChild(tarjeta(r)); });
   } catch (e) { aviso(e.message); }
+  if (tipo !== 'azul' && n === pedido) cargarLinks(m, tipo, filas || [], n);
 }
 $('entrar').onsubmit = async function (ev) {
   ev.preventDefault();
@@ -200,10 +260,13 @@ $('sec-subir').onclick = async function () {
 
 /* ---------- Pestañas ---------- */
 function pestana(n) {
-  ['listados', 'canciones', 'secuencias'].forEach(function (t) { $('tab-' + t).hidden = t !== n; });
+  ['listados', 'canciones', 'azul', 'secuencias', 'equipo'].forEach(function (t) { $('tab-' + t).hidden = t !== n; });
   document.querySelectorAll('[data-tab]').forEach(function (b) { b.dataset.tab === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); });
   aviso('');
   if (n === 'canciones') cargarCanciones();
+  if (n === 'equipo') cargarEquipo();
+  if (n === 'azul') cargarIntegrantes();
+  if (n === 'listados' && integrantesCambio) { integrantesCambio = false; cargar(); }
 }
 document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { pestana(b.dataset.tab); }; });
 pestana('listados');
@@ -282,6 +345,180 @@ $('c-borrar').onclick = async function () {
 $('c-nueva').onclick = function () { formulario(null); };
 $('c-cancelar').onclick = function () { verForm(false); };
 $('c-buscar').oninput = listarCanciones;
+
+/* ---------- Equipo: baterías, volúmenes y presets ---------- */
+var equipo = null, sucio = {};
+var COLORES = [['#e9ccff', 'Morado'], ['#55db9c', 'Verde'], ['#ffd731', 'Amarillo'], ['#ffffff', 'Blanco'], ['#ffb59a', 'Durazno'], ['#c8c2ff', 'Lila'], ['#4da2ff', 'Azul']];
+var NUEVO = {
+  baterias: { nombre: '', baterias: '', color: '#e9ccff' },
+  volumenes: { nombre: '', valor: '50%' },
+  presets: { titulo: '', color: '#ffd731', texto: '' }
+};
+function olvidarEquipo() { equipo = null; sucio = {}; }
+window.onbeforeunload = function () { if (Object.keys(sucio).length) return true; };
+async function cargarEquipo() {
+  if (equipo) return dibujarEquipo();
+  $('q-editor').textContent = ''; $('q-vista').textContent = ''; $('q-botones').hidden = true;
+  try {
+    var filas = await api('/rest/v1/contenido?select=*'), e = {};
+    filas.forEach(function (f) { e[f.clave] = f.valor; });
+    if (!e.baterias || !e.volumenes || !e.presets) throw new Error('Faltan datos.');
+    equipo = e; dibujarEquipo();
+  } catch (err) { aviso(err.message + ' (¿ya ejecutó equipo.sql?)'); }
+}
+function cambio() {
+  var k = $('q-que').value;
+  sucio[k] = true; vistaPrevia();
+  $('q-guardar').textContent = 'Guardar cambios •';
+}
+function vistaPrevia() {
+  var k = $('q-que').value, abiertos = Array.from($('q-vista').querySelectorAll('details')).map(function (d) { return d.open; });
+  AW_contenido.pintar(k, $('q-vista'), equipo[k]);
+  $('q-vista').querySelectorAll('details').forEach(function (d, i) { d.open = !!abiertos[i]; });
+}
+function campo(caja, obj, clave, rotulo, tipo) {
+  var l = document.createElement('label'), c;
+  l.textContent = rotulo;
+  if (tipo === 'color') {
+    c = document.createElement('select');
+    COLORES.forEach(function (x) { c.add(new Option(x[1], x[0])); });
+  } else if (tipo === 'largo') { c = document.createElement('textarea'); c.rows = 14; }
+  else c = document.createElement('input');
+  c.value = obj[clave] || '';
+  c.oninput = function () { obj[clave] = c.value; cambio(); };
+  l.appendChild(c); caja.appendChild(l);
+}
+function dibujarEquipo() {
+  var k = $('q-que').value, caja = $('q-editor'), lista = k === 'baterias' ? equipo.baterias.personas : equipo[k];
+  caja.textContent = ''; $('q-botones').hidden = false;
+  $('q-guardar').textContent = sucio[k] ? 'Guardar cambios •' : 'Guardar cambios';
+  if (k === 'presets') {
+    var ayuda = document.createElement('p');
+    ayuda.textContent = 'En el texto: "# " al inicio hace un título, "- " una viñeta, "1. " una lista numerada, **así** en negrita. Dos espacios al inicio continúan la línea anterior.';
+    caja.appendChild(ayuda);
+  }
+  lista.forEach(function (o, i) {
+    var t = document.createElement('div'); t.className = 'caja fila-b';
+    if (k === 'baterias') { campo(t, o, 'nombre', 'Nombre'); campo(t, o, 'baterias', 'Baterías (ejemplo: C · D)'); campo(t, o, 'color', 'Color', 'color'); }
+    if (k === 'volumenes') { campo(t, o, 'nombre', 'Instrumento o equipo'); campo(t, o, 'valor', 'Volumen (ejemplo: 50% o Por definir)'); }
+    if (k === 'presets') { campo(t, o, 'titulo', 'Instrumento · equipo'); campo(t, o, 'color', 'Color', 'color'); campo(t, o, 'texto', 'Configuración', 'largo'); }
+    [['↑ Subir', -1], ['↓ Bajar', 1], ['Quitar', 0]].forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'borrar'; b.textContent = a[0];
+      b.disabled = a[1] !== 0 && (i + a[1] < 0 || i + a[1] >= lista.length);
+      b.onclick = function () {
+        if (!a[1]) { if (!confirm('¿Quitar este elemento?')) return; lista.splice(i, 1); }
+        else { lista.splice(i, 1); lista.splice(i + a[1], 0, o); }
+        cambio(); dibujarEquipo();
+      };
+      t.appendChild(b);
+    });
+    caja.appendChild(t);
+  });
+  if (k === 'baterias') {
+    var r = document.createElement('div'); r.className = 'caja';
+    var rep = equipo.baterias.repuesto || (equipo.baterias.repuesto = {});
+    campo(r, rep, 'titulo', 'Repuesto: título'); campo(r, rep, 'texto', 'Repuesto: explicación'); campo(r, rep, 'codigos', 'Repuesto: baterías');
+    caja.appendChild(r);
+  }
+  vistaPrevia();
+}
+$('q-que').onchange = function () { aviso(''); if (equipo) dibujarEquipo(); };
+$('q-agregar').onclick = function () {
+  var k = $('q-que').value, lista = k === 'baterias' ? equipo.baterias.personas : equipo[k];
+  lista.push(Object.assign({}, NUEVO[k])); cambio(); dibujarEquipo();
+  var t = $('q-editor').querySelectorAll('.fila-b'); t[t.length - 1].scrollIntoView({ block: 'center' });
+};
+$('q-guardar').onclick = async function () {
+  var k = $('q-que').value;
+  try {
+    var r = await api('/rest/v1/contenido?on_conflict=clave', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ clave: k, valor: equipo[k] }) });
+    if (!r.length) throw new Error('No se guardó.');
+    delete sucio[k]; this.textContent = 'Guardar cambios';
+    aviso('Guardado. Ya se ve en la página.');
+  } catch (e) { aviso(e.message); }
+};
+
+/* ---------- Equipo Azul: integrantes ---------- */
+var integrantes = [], integrantesCambio = false;
+async function leerIntegrantes() {
+  var r = await api('/rest/v1/contenido?select=valor&clave=eq.azul');
+  if (!r.length) throw new Error('Falta ejecutar equipo.sql en Supabase.');
+  integrantes = r[0].valor;
+}
+function pintarIntegrantes() {
+  var caja = $('a-lista'); caja.textContent = '';
+  integrantes.forEach(function (nombre, i) {
+    var d = document.createElement('div'); d.className = 'caja integrante';
+    var s = document.createElement('span'); s.textContent = nombre;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'borrar'; b.textContent = 'Quitar';
+    b.setAttribute('aria-label', 'Quitar a ' + nombre);
+    b.onclick = function () {
+      if (confirm('¿Quitar a ' + nombre + '? Las fechas ya guardadas no cambian.')) guardarIntegrantes(integrantes.filter(function (_, j) { return j !== i; }), 'Quitado: ' + nombre);
+    };
+    d.append(s, b); caja.appendChild(d);
+  });
+}
+async function cargarIntegrantes() {
+  $('a-lista').textContent = ''; $('a-form').hidden = true;
+  try { await leerIntegrantes(); $('a-form').hidden = false; pintarIntegrantes(); } catch (e) { aviso(e.message); }
+}
+async function guardarIntegrantes(lista, mensaje) {
+  try {
+    var r = await api('/rest/v1/contenido?on_conflict=clave', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ clave: 'azul', valor: lista }) });
+    if (!r.length) throw new Error('No se guardó.');
+    integrantes = lista; integrantesCambio = true; pintarIntegrantes(); aviso(mensaje);
+    return true;
+  } catch (e) { aviso(e.message); }
+}
+$('a-form').onsubmit = async function (ev) {
+  ev.preventDefault();
+  var nombre = $('a-nombre').value.trim().replace(/\s+/g, ' ');
+  if (!nombre) return;
+  if (integrantes.some(function (x) { return plano(x) === plano(nombre); })) return aviso('Esa persona ya está en la lista.');
+  if (await guardarIntegrantes(integrantes.concat(nombre), 'Agregado: ' + nombre)) $('a-nombre').value = '';
+};
+
+/* ---------- Links de canciones nuevas ---------- */
+var linksDe = null;
+function filaLink(x) {
+  var d = document.createElement('div'); d.className = 'caja';
+  d.innerHTML = '<label>Canción<input class="l-nombre" list="l-canciones"></label><label>Link (YouTube u otro)<input class="l-url" type="url" inputmode="url" placeholder="https://…"></label><button type="button" class="borrar">Quitar</button>';
+  d.querySelector('.l-nombre').value = x.nombre || ''; d.querySelector('.l-url').value = x.url || '';
+  d.querySelector('button').onclick = function () { d.remove(); aviso('Toque "Guardar links" para confirmar.'); };
+  return d;
+}
+async function cargarLinks(mes, tipo, filas, n) {
+  try {
+    var r = await api('/rest/v1/links?select=*&mes=eq.' + mes + '&tipo=eq.' + tipo);
+    if (n !== pedido) return;
+    var x = r[0] || { visible: true, items: [] };
+    linksDe = { mes: mes, tipo: tipo };
+    $('l-visible').checked = x.visible;
+    $('l-filas').textContent = '';
+    x.items.forEach(function (i) { $('l-filas').appendChild(filaLink(i)); });
+    $('l-canciones').textContent = '';
+    filas.forEach(function (f) { f.items.forEach(function (c) { $('l-canciones').appendChild(new Option(c)); }); });
+    $('l-caja').hidden = false;
+  } catch (e) { aviso(e.message + ' (¿ya ejecutó equipo.sql?)'); }
+}
+$('l-agregar').onclick = function () { $('l-filas').appendChild(filaLink({})); };
+$('l-guardar').onclick = async function () {
+  var items = [];
+  var filas = $('l-filas').children;
+  for (var i = 0; i < filas.length; i++) {
+    var nombre = filas[i].querySelector('.l-nombre').value.trim(), url = filas[i].querySelector('.l-url').value.trim();
+    if (!nombre && !url) continue;
+    if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+    if (!nombre || !url) return aviso('Cada link necesita el nombre de la canción y la dirección.');
+    items.push({ nombre: nombre, url: url });
+  }
+  try {
+    var r = await api('/rest/v1/links?on_conflict=mes,tipo', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ mes: linksDe.mes, tipo: linksDe.tipo, visible: $('l-visible').checked, items: items }) });
+    if (!r.length) throw new Error('No se guardó.');
+    aviso(!$('l-visible').checked ? 'Links guardados (ocultos en la página).' : 'Links guardados. Ya se ven en la página.');
+  } catch (e) { aviso(e.message); }
+};
 </script>
 </body>
 </html>
