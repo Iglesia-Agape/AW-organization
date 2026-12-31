@@ -1,5 +1,5 @@
 // Primero intenta la red (para ver siempre lo último) y, sin internet, usa la copia guardada.
-var CACHE = 'aw-4';
+var CACHE = 'aw-5';
 var ARCHIVOS = ['./', 'index.html', 'canciones.html', 'config.js', 'datos.js', 'agenda.js', 'secuencias.js', 'timers.js', 'contenido.js', 'canciones.js', 'app.js', 'avisos.js',
   'logo.webp', 'anton-latin-400-normal.woff2', 'inter-latin-500-normal.woff2', 'inter-latin-700-normal.woff2', 'manifest.webmanifest', 'icon-192.png'];
 
@@ -10,7 +10,7 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (k) {
-    return Promise.all(k.filter(function (n) { return n !== CACHE; }).map(function (n) { return caches.delete(n); }));
+    return Promise.all(k.filter(function (n) { return n.indexOf('aw-') === 0 && n !== CACHE; }).map(function (n) { return caches.delete(n); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {

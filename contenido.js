@@ -80,7 +80,21 @@
     caja.appendChild(col);
   }
 
-  var pintar = { baterias: baterias, volumenes: volumenes, presets: presets };
+  function hoy() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  // Anuncios vigentes, el más nuevo primero
+  function anuncios(caja, filas) {
+    filas.filter(function (a) { return !a.hasta || a.hasta >= hoy(); }).forEach(function (a) {
+      var t = el('div', '', 'background:#ffd731;border:2px solid #000;border-radius:20px;padding:14px 16px;margin-bottom:12px;overflow-wrap:anywhere');
+      t.appendChild(el('div', '📣 ' + (a.titulo || 'Anuncio'), 'font-weight:700;font-size:18px'));
+      t.appendChild(el('div', a.texto, 'margin-top:4px;line-height:1.5;white-space:pre-line'));
+      caja.appendChild(t);
+    });
+  }
+
+  var pintar = { baterias: baterias, volumenes: volumenes, presets: presets, anuncios: anuncios };
   window.AW_contenido = {
     pintar: function (clave, caja, valor) { caja.textContent = ''; pintar[clave](caja, valor); }
   };
@@ -88,13 +102,19 @@
   // En la página principal: reemplaza lo que viene escrito en el HTML por lo guardado en la base de datos.
   var cfg = window.AW_CONFIG || {};
   if (!cfg.url || !document.querySelector('[data-panel="baterias"]')) return;
+  function cargar() {
   fetch(cfg.url + '/rest/v1/contenido?select=*', { headers: { apikey: cfg.key } })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (filas) {
       filas.forEach(function (f) {
-        var caja = document.querySelector('[data-panel="' + f.clave + '"]');
-        if (caja && pintar[f.clave]) window.AW_contenido.pintar(f.clave, caja, f.valor);
+        var caja = document.querySelector(f.clave === 'anuncios' ? '#anuncios' : '[data-panel="' + f.clave + '"]');
+        var nuevo = JSON.stringify(f.valor);
+        if (caja && pintar[f.clave] && caja.dataset.datos !== nuevo) { window.AW_contenido.pintar(f.clave, caja, f.valor); caja.dataset.datos = nuevo; }
       });
     })
     .catch(function () {}); // Si falla, queda lo escrito en la página.
+  }
+  cargar();
+  // Al volver a la app, trae lo nuevo sin tener que cerrarla
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) cargar(); });
 })();

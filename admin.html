@@ -55,6 +55,7 @@ button.borrar{background:#fff}
 <button type="button" data-tab="azul">Equipo Azul</button>
 <button type="button" data-tab="secuencias">Secuencias</button>
 <button type="button" data-tab="equipo">Equipo</button>
+<button type="button" data-tab="anuncios">Anuncios</button>
 <button id="salir" type="button" class="borrar">Salir</button>
 </nav>
 <section id="tab-listados">
@@ -118,6 +119,18 @@ button.borrar{background:#fff}
 <h2>Vista previa</h2>
 <div id="q-vista"></div>
 </section>
+<section id="tab-anuncios" hidden>
+<form id="an-form" class="caja">
+<h2 style="margin-top:0">Nuevo anuncio o recordatorio</h2>
+<label>Título<input id="an-titulo" maxlength="40" placeholder="Recordatorio"></label>
+<label>Mensaje<textarea id="an-texto" rows="4" maxlength="155" placeholder="Ensayo el sábado a las 4:00 p. m." required></textarea></label>
+<label>Mostrar en la app hasta<input id="an-hasta" type="date"></label>
+<label class="chip" style="margin-bottom:14px"><input id="an-avisar" type="checkbox" checked> Enviar notificación</label>
+<button id="an-publicar">Publicar anuncio</button>
+</form>
+<h2>Publicados</h2>
+<div id="an-lista"></div>
+</section>
 <section id="tab-secuencias" hidden>
 <div class="caja">
 <h2 style="margin-top:0">Subir secuencias</h2>
@@ -150,7 +163,7 @@ async function api(ruta, op) {
   if (r.status === 401 && token) { salir(); throw new Error('La sesión venció. Entre de nuevo.'); }
   if (!r.ok) throw new Error((j && (j.msg || j.message || j.error_description)) || 'Error ' + r.status);
   var tocado = /^\/rest\/v1\/(agenda|canciones|contenido|links)/.exec(ruta);
-  if (tocado && op.method && op.method !== 'GET') hayCambio({ agenda: 'Listados', canciones: 'Canciones', contenido: 'Equipo', links: 'Links de canciones' }[tocado[1]]);
+  if (tocado && op.method && op.method !== 'GET' && String(op.body).indexOf('"clave":"anuncios"') < 0) hayCambio({ agenda: 'Listados', canciones: 'Canciones', contenido: 'Equipo', links: 'Links de canciones' }[tocado[1]]);
   return j;
 }
 function salir() { olvidarCambios(); if (window.olvidarEquipo) olvidarEquipo(); pestana('listados'); token = ''; $('panel').hidden = true; $('entrar').hidden = false; $('filas').textContent = ''; }
@@ -273,12 +286,13 @@ $('sec-subir').onclick = async function () {
 
 /* ---------- Pestañas ---------- */
 function pestana(n) {
-  ['listados', 'canciones', 'azul', 'secuencias', 'equipo'].forEach(function (t) { $('tab-' + t).hidden = t !== n; });
+  ['listados', 'canciones', 'azul', 'secuencias', 'equipo', 'anuncios'].forEach(function (t) { $('tab-' + t).hidden = t !== n; });
   document.querySelectorAll('[data-tab]').forEach(function (b) { b.dataset.tab === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); });
   aviso('');
   if (n === 'canciones') cargarCanciones();
   if (n === 'equipo') cargarEquipo();
   if (n === 'azul') cargarIntegrantes();
+  if (n === 'anuncios') cargarAnuncios();
   if (n === 'listados' && integrantesCambio) { integrantesCambio = false; cargar(); }
 }
 document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { pestana(b.dataset.tab); }; });
@@ -553,6 +567,73 @@ $('n-enviar').onclick = async function () {
     olvidarCambios(); aviso('Aviso enviado a ' + r.enviados + ' teléfono(s)' + (r.fallidos ? '; fallaron ' + r.fallidos : '') + '.');
   } catch (e) { $('n-estado').textContent = 'No se pudo enviar: ' + (/fetch/i.test(e.message) ? 'revise que la función "avisar" esté creada (ver AVISOS.md).' : e.message); }
   boton.disabled = false;
+};
+
+/* ---------- Anuncios ---------- */
+var anuncios = [];
+function fechaLocal(dias) {
+  var d = new Date(); d.setDate(d.getDate() + dias);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+async function leerAnuncios() {
+  var r = await api('/rest/v1/contenido?select=valor&clave=eq.anuncios');
+  if (!r.length) throw new Error('Falta ejecutar anuncios.sql en Supabase.');
+  anuncios = r[0].valor;
+}
+async function guardarAnuncios(lista) {
+  var r = await api('/rest/v1/contenido?on_conflict=clave', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ clave: 'anuncios', valor: lista }) });
+  if (!r.length) throw new Error('No se guardó.');
+  anuncios = lista; pintarAnuncios();
+}
+async function notificar(a) {
+  var r = await api('/functions/v1/avisar', { method: 'POST', body: JSON.stringify({ texto: (a.titulo ? a.titulo + ': ' : '') + a.texto }) });
+  return 'Notificación enviada a ' + r.enviados + ' teléfono(s)' + (r.fallidos ? '; fallaron ' + r.fallidos : '') + '.';
+}
+function pintarAnuncios() {
+  var caja = $('an-lista'); caja.textContent = '';
+  anuncios.forEach(function (a) {
+    var d = document.createElement('div'); d.className = 'caja';
+    var t = document.createElement('strong'); t.textContent = a.titulo || 'Anuncio';
+    var m = document.createElement('p'); m.textContent = a.texto;
+    var f = document.createElement('p');
+    f.textContent = !a.hasta ? 'Visible hasta que lo quite.' : a.hasta < fechaLocal(0) ? 'Vencido, ya no se ve.' : 'Visible hasta el ' + a.hasta.split('-').reverse().join('/') + '.';
+    var re = document.createElement('button'); re.type = 'button'; re.textContent = 'Reenviar notificación';
+    re.onclick = async function () {
+      if (!confirm('¿Enviar de nuevo la notificación a todos?')) return;
+      re.disabled = true;
+      try { aviso(await notificar(a)); } catch (e) { aviso('No se pudo enviar: ' + e.message); }
+      re.disabled = false;
+    };
+    var q = document.createElement('button'); q.type = 'button'; q.className = 'borrar'; q.textContent = 'Quitar';
+    q.onclick = async function () {
+      if (!confirm('¿Quitar este anuncio?')) return;
+      try { await leerAnuncios(); await guardarAnuncios(anuncios.filter(function (x) { return x.id !== a.id; })); aviso('Anuncio quitado.'); } catch (e) { aviso(e.message); }
+    };
+    d.append(t, m, f, re, q); caja.appendChild(d);
+  });
+  if (!anuncios.length) caja.textContent = 'No hay anuncios.';
+}
+async function cargarAnuncios() {
+  $('an-lista').textContent = ''; $('an-form').hidden = true;
+  if (!$('an-hasta').value) $('an-hasta').value = fechaLocal(7);
+  try { await leerAnuncios(); $('an-form').hidden = false; pintarAnuncios(); } catch (e) { aviso(e.message); }
+}
+$('an-form').onsubmit = async function (ev) {
+  ev.preventDefault();
+  var a = { id: Date.now(), titulo: $('an-titulo').value.trim(), texto: $('an-texto').value.trim(), hasta: $('an-hasta').value };
+  if (!a.texto) return;
+  var avisar = $('an-avisar').checked;
+  if (avisar && !confirm('Se enviará la notificación a todos. ¿Publicar?')) return;
+  $('an-publicar').disabled = true; aviso('Publicando…');
+  try {
+    await leerAnuncios();
+    await guardarAnuncios([a].concat(anuncios).slice(0, 20));
+    $('an-titulo').value = ''; $('an-texto').value = '';
+    try { aviso('Anuncio publicado. ' + (avisar ? await notificar(a) : '')); }
+    catch (e) { aviso('El anuncio se publicó, pero no se pudo enviar la notificación: ' + e.message + ' Use "Reenviar notificación".'); }
+    window.scrollTo(0, 0);
+  } catch (e) { aviso(e.message); }
+  $('an-publicar').disabled = false;
 };
 </script>
 </body>
